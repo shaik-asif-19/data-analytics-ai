@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Analytics Tool</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Data Analytics Tool</h1>
+            <p class="subtitle">Upload, analyze, visualize, and export your data</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Left Sidebar: Controls -->
+            <aside class="controls-panel">
+                <section class="control-group">
+                    <h3>1. File Upload</h3>
+                    <div class="upload-area" id="uploadArea">
+                        <input type="file" id="fileInput" accept=".csv,.json,.xlsx" hidden>
+                        <p>Drag & drop or click to upload</p>
+                        <small>CSV, JSON, or XLSX files</small>
+                    </div>
+                    <div id="fileInfo" class="file-info"></div>
+                </section>
+
+                <section class="control-group">
+                    <h3>2. Column Selection & Filtering</h3>
+                    <div id="columnSelector" class="column-selector"></div>
+                </section>
+
+                <section class="control-group">
+                    <h3>3. Search & Filter</h3>
+                    <input type="text" id="searchBox" placeholder="Search data..." class="search-input">
+                    <div id="filterOptions" class="filter-options"></div>
+                </section>
+
+                <section class="control-group">
+                    <h3>4. Sorting</h3>
+                    <select id="sortColumn" class="control-select">
+                        <option value="">Select column...</option>
+                    </select>
+                    <div class="sort-buttons">
+                        <button class="btn btn-small" id="sortAsc">↑ Ascending</button>
+                        <button class="btn btn-small" id="sortDesc">↓ Descending</button>
+                    </div>
+                </section>
+
+                <section class="control-group">
+                    <h3>Export Options</h3>
+                    <button class="btn btn-export" id="exportCSV">📥 Export CSV</button>
+                    <button class="btn btn-export" id="exportJSON">📥 Export JSON</button>
+                </section>
+            </aside>
+
+            <!-- Right Main Area: Content -->
+            <main class="content-area">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="data">📋 Data</button>
+                    <button class="tab-btn" data-tab="statistics">📈 Statistics</button>
+                    <button class="tab-btn" data-tab="visualization">📊 Visualization</button>
+                    <button class="tab-btn" data-tab="quality">✓ Data Quality</button>
+                </div>
+
+                <!-- Tab 1: Data Table -->
+                <div class="tab-content active" id="data">
+                    <div class="data-controls">
+                        <label>Rows per page: 
+                            <select id="rowsPerPage" class="rows-select">
+                                <option value="10">10</option>
+                                <option value="25" selected>25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </label>
+                        <div id="pagination" class="pagination"></div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table id="dataTable" class="data-table">
+                            <thead>
+                                <tr id="tableHead"></tr>
+                            </thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+                    <p id="noDataMsg" class="no-data">No data loaded. Upload a file to get started.</p>
+                </div>
+
+                <!-- Tab 2: Statistics -->
+                <div class="tab-content" id="statistics">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h4>Total Rows</h4>
+                            <p id="totalRows">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Total Columns</h4>
+                            <p id="totalCols">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Missing Values</h4>
+                            <p id="missingValues">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h4>Duplicate Rows</h4>
+                            <p id="duplicateRows">0</p>
+                        </div>
+                    </div>
+
+                    <div class="column-stats">
+                        <h3>Column Statistics</h3>
+                        <select id="statsColumn" class="control-select">
+                            <option value="">Select column...</option>
+                        </select>
+                        <div id="columnStatsDisplay" class="column-stats-display">
+                            <div class="stat-row">
+                                <span>Mean:</span>
+                                <span id="statMean">-</span>
+                            </div>
+                            <div class="stat-row">
+                                <span>Median:</span>
+                                <span id="statMedian">-</span>
+                            </div>
+                            <div class="stat-row">
+                                <span>Mode:</span>
+                                <span id="statMode">-</span>
+                            </div>
+                            <div class="stat-row">
+                                <span>Std Dev:</span>
+                                <span id="statStdDev">-</span>
+                            </div>
+                            <div class="stat-row">
+                                <span>Min:</span>
+                                <span id="statMin">-</span>
+                            </div>
+                            <div class="stat-row">
+                                <span>Max:</span>
+                                <span id="statMax">-</span>
+                            </div>
+                            <div class="stat-row">
+                                <span>Range:</span>
+                                <span id="statRange">-</span>
+                            </div>
+                            <div class="stat-row">
+                                <span>Q1 (25%):</span>
+                                <span id="statQ1">-</span>
+                            </div>
+                            <div class="stat-row">
+                                <span>Q3 (75%):</span>
+                                <span id="statQ3">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Visualization -->
+                <div class="tab-content" id="visualization">
+                    <div class="viz-controls">
+                        <div class="viz-control-group">
+                            <label>Chart Type:</label>
+                            <select id="chartType" class="control-select">
+                                <option value="bar">Bar Chart</option>
+                                <option value="line">Line Chart</option>
+                                <option value="pie">Pie Chart</option>
+                                <option value="scatter">Scatter Plot</option>
+                                <option value="histogram">Histogram</option>
+                            </select>
+                        </div>
+                        <div class="viz-control-group">
+                            <label>X-Axis:</label>
+                            <select id="xAxis" class="control-select"></select>
+                        </div>
+                        <div class="viz-control-group">
+                            <label>Y-Axis:</label>
+                            <select id="yAxis" class="control-select"></select>
+                        </div>
+                        <button class="btn" id="generateChart">Generate Chart</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="analyticsChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Data Quality Report -->
+                <div class="tab-content" id="quality">
+                    <div class="quality-report">
+                        <h3>Data Quality Assessment</h3>
+                        <div id="qualityMetrics" class="quality-metrics"></div>
+                        <div id="qualityIssues" class="quality-issues"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <footer>
+            <p>Data Analytics Tool v1.0 | Built with HTML5, CSS3, and JavaScript</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
